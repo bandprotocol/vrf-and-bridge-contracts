@@ -11,10 +11,10 @@ library MultiStore {
 
     struct Data {
         bytes32 oracleIAVLStateHash;
-        bytes32 mintStoreMerkleHash;
-        bytes32 paramsToRestakeStoresMerkleHash;
-        bytes32 rollingseedToTransferStoresMerkleHash;
-        bytes32 tssToUpgradeStoresMerkleHash;
+        bytes32 paramsStoreMerkleHash;
+        bytes32 liquidToMintStoresMerkleHash;
+        bytes32 restakeToStakingStoresMerkleHash;
+        bytes32 transferToUpgradeStoresMerkleHash;
         bytes32 authToIcahostStoresMerkleHash;
     }
 
@@ -24,20 +24,20 @@ library MultiStore {
             Utils.merkleInnerHash(
                 Utils.merkleInnerHash(
                     Utils.merkleInnerHash(
+                        self.liquidToMintStoresMerkleHash,
                         Utils.merkleInnerHash(
-                            self.mintStoreMerkleHash,
                             Utils.merkleLeafHash(
                                 abi.encodePacked(
                                     hex"066f7261636c6520", // oracle prefix (uint8(6) + "oracle" + uint8(32))
                                     sha256(abi.encodePacked(self.oracleIAVLStateHash))
                                 )
-                            )
-                        ),
-                        self.paramsToRestakeStoresMerkleHash
+                            ),
+                            self.paramsStoreMerkleHash
+                        )
                     ),
-                    self.rollingseedToTransferStoresMerkleHash
+                    self.restakeToStakingStoresMerkleHash
                 ),
-                self.tssToUpgradeStoresMerkleHash
+                self.transferToUpgradeStoresMerkleHash
             )
         );
     }
